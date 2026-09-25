@@ -1,8 +1,7 @@
 # MiniServ - The simplest solution
 
 A `select`-based, non-blocking TCP chat relay: clients connect on 127.0.0.1,
-send lines of text, and the server broadcasts them to every other connected client
-(see [subject.en.txt](given/subject.en.txt) for the full spec, or [docs/subject-plus-notes.md](docs/subject-plus-notes.md)).
+send lines of text, and the server broadcasts them to every other connected client.
 
 Features:
 - Non-blocking, `select`-based I/O for handling multiple clients simultaneously
@@ -10,7 +9,7 @@ Features:
 - Handles client disconnections gracefully
 
 This project is based on a school exam exercise.
-Exam target: Implement a mini server given the specifications in [subject.en.txt](given/subject.en.txt) and a script with useful functions (main.c). See folder [given](given) for reference.
+Exam target: Implement a mini server given the specifications and a script with useful functions (main.c). See folder [given](given) for reference, see also [docs/subject-plus-notes.md](docs/subject-plus-notes.md) for a more digestible version of the specifications.
 
 ## Requirements
 
@@ -32,7 +31,7 @@ Other targets:
 ```bash
 make clean    # remove object files
 make fclean   # remove object files and the binary
-make 8081     # build, then run under valgrind on port 8081
+make mem8081     # build, then run under valgrind on port 8081
 ```
 
 ## Usage
