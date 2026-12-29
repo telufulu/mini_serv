@@ -15,6 +15,7 @@ _Este proyecto se ha creado como parte del currículo de 42 por [telufulu](https
   - [Requisitos](#requisitos)
   - [Compilación](#compilación)
 - [Uso](#uso)
+- [Pruebas](#pruebas)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Recursos](#recursos)
 - [Uso de la IA](#uso-de-la-ia)
@@ -36,6 +37,7 @@ Este repositorio recoge mis apuntes sobre una posible solución. La solución es
 - Sistema operativo tipo Unix (Linux o macOS)
 - Un compilador de C (`cc`, `gcc` o `clang`)
 - `nc` (netcat) para probar el servidor
+- `python3` para ejecutar los tests
 
 ### Compilación
 
@@ -57,6 +59,34 @@ En otras terminales, conecta tantos clientes como quieras y escribe mensajes:
 
     nc 127.0.0.1 8081
 
+## Pruebas
+
+[test/test_mini_serv.py](test/test_mini_serv.py) ejecuta tests de integración: compila la solución con `-Wall -Wextra -Werror`, arranca el servidor en un puerto libre para cada test y le conecta clientes TCP reales. Solo usa la biblioteca estándar de Python.
+
+Desde la raíz del repositorio:
+
+    python3 test/test_mini_serv.py                 # prueba my_mini_serv.c
+    python3 test/test_mini_serv.py ruta/archivo.c  # prueba otra solución
+
+Si el archivo no compila, el script muestra el error del compilador y se detiene.
+
+Qué comprueba:
+
+- `Wrong number of arguments` y estado de salida 1 sin argumentos o con demasiados
+- `Fatal error` y estado de salida 1 cuando falla `bind` (puerto ocupado)
+- `server: client %d just arrived` llega a los demás clientes, no al que entra
+- Un mensaje llega a todos los demás clientes con `client %d: ` delante de cada línea, nunca a quien lo envía
+- Una línea incompleta se guarda hasta que llega su `\n`
+- Las líneas más largas que el buffer de `recv` se reenvían enteras
+- `server: client %d just left` cuando un cliente se desconecta
+- Los ids de los clientes nunca se reutilizan
+- Un cliente que no lee no bloquea el servidor ni se desconecta
+
+Qué no comprueba:
+
+- Fugas de memoria y de fd (usa `valgrind` en Linux)
+- La prohibición de `#define` y la lista de funciones permitidas
+
 ## Estructura del proyecto
 
     mini_serv/
@@ -66,6 +96,8 @@ En otras terminales, conecta tantos clientes como quieras y escribe mensajes:
     │   ├── step-by-step.es.md   # explicación de cada paso de la solución
     │   ├── subject.en.txt       # subject original
     │   └── subject.es.txt       # traducción al español
+    ├── test/
+    │   └── test_mini_serv.py    # tests de integración (python3 test/test_mini_serv.py)
     ├── my_mini_serv.c           # solución
     ├── README.md
     └── README.es.md

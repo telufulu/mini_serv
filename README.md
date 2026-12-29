@@ -15,6 +15,7 @@ _This project has been created as part of the 42 curriculum by [telufulu](https:
   - [Requirements](#requirements)
   - [Compilation](#compilation)
 - [Usage](#usage)
+- [Testing](#testing)
 - [Project Structure](#project-structure)
 - [Resources](#resources)
 - [AI Usage Disclosure](#ai-usage-disclosure)
@@ -36,6 +37,7 @@ This repository collects my notes on a possible solution. The solution is in [my
 - Unix-based operating system (Linux or macOS)
 - A C compiler (`cc`, `gcc` or `clang`)
 - `nc` (netcat) to test the server
+- `python3` to run the tests
 
 ### Compilation
 
@@ -57,6 +59,34 @@ In other terminals, connect as many clients as you like and type messages:
 
     nc 127.0.0.1 8081
 
+## Testing
+
+[test/test_mini_serv.py](test/test_mini_serv.py) runs integration tests: it compiles the solution with `-Wall -Wextra -Werror`, starts the server on a free port for each test and connects real TCP clients to it. It only uses the Python standard library.
+
+From the root directory:
+
+    python3 test/test_mini_serv.py                 # tests my_mini_serv.c
+    python3 test/test_mini_serv.py path/to/file.c  # tests another solution
+
+If the file does not compile, the script shows the compiler error and stops.
+
+What it checks:
+
+- `Wrong number of arguments` and exit status 1 with no arguments or too many
+- `Fatal error` and exit status 1 when `bind` fails (port already in use)
+- `server: client %d just arrived` reaches the other clients, not the one that arrives
+- A message reaches every other client with `client %d: ` before each line, never the sender
+- An incomplete line is held until its `\n` arrives
+- Lines longer than the `recv` buffer are relayed whole
+- `server: client %d just left` when a client disconnects
+- Client ids are never reused
+- A client that does not read neither blocks the server nor gets disconnected
+
+What it does not check:
+
+- Memory and fd leaks (use `valgrind` on Linux)
+- The ban on `#define` and the list of allowed functions
+
 ## Project Structure
 
     mini_serv/
@@ -66,6 +96,8 @@ In other terminals, connect as many clients as you like and type messages:
     │   ├── step-by-step.es.md   # Spanish version
     │   ├── subject.en.txt       # original subject
     │   └── subject.es.txt       # Spanish translation
+    ├── test/
+    │   └── test_mini_serv.py    # integration tests (python3 test/test_mini_serv.py)
     ├── my_mini_serv.c           # solution
     ├── README.md
     └── README.es.md
