@@ -28,7 +28,7 @@ _Este proyecto se ha creado como parte del currículo de 42 por [telufulu](https
 
 El objetivo técnico es atender a muchos clientes a la vez desde un solo proceso, sin hilos y sin bloquearse nunca, usando `select`.
 
-Este repositorio recoge mis apuntes sobre una posible solución. La solución está en [my_mini_serv.c](my_mini_serv.c), y cada paso comentado en ella se explica en [docs/step-by-step.es.md](docs/step-by-step.es.md). El subject completo está en [docs/subject.en.txt](docs/subject.en.txt), con una traducción al español en [docs/subject.es.txt](docs/subject.es.txt).
+Este repositorio recoge mis apuntes sobre una posible solución. La solución está en [mini_serv.c](mini_serv.c). [mini_serv_commented.c](mini_serv_commented.c) es el mismo código con un comentario numerado en cada paso, y [docs/step-by-step.es.md](docs/step-by-step.es.md) explica esos pasos. El subject completo está en [docs/subject.en.txt](docs/subject.en.txt), con una traducción al español en [docs/subject.es.txt](docs/subject.es.txt).
 
 ## Instalación
 
@@ -41,9 +41,9 @@ Este repositorio recoge mis apuntes sobre una posible solución. La solución es
 
 ### Compilación
 
-El subject pide un único archivo, sin Makefile. La solución es `my_mini_serv.c`, en la raíz:
+El subject pide un único archivo llamado `mini_serv.c`, sin Makefile:
 
-    cc -Wall -Wextra -Werror my_mini_serv.c -o mini_serv
+    cc -Wall -Wextra -Werror mini_serv.c -o mini_serv
 
 ## Uso
 
@@ -65,7 +65,7 @@ En otras terminales, conecta tantos clientes como quieras y escribe mensajes:
 
 Desde la raíz del repositorio:
 
-    python3 test/test_mini_serv.py                 # prueba my_mini_serv.c
+    python3 test/test_mini_serv.py                 # prueba mini_serv.c
     python3 test/test_mini_serv.py ruta/archivo.c  # prueba otra solución
 
 Si el archivo no compila, el script muestra el error del compilador y se detiene.
@@ -98,7 +98,8 @@ Qué no comprueba:
     │   └── subject.es.txt       # traducción al español
     ├── test/
     │   └── test_mini_serv.py    # tests de integración (python3 test/test_mini_serv.py)
-    ├── my_mini_serv.c           # solución
+    ├── mini_serv.c              # solución
+    ├── mini_serv_commented.c    # la misma solución, comentada paso a paso
     ├── README.md
     └── README.es.md
 
@@ -129,7 +130,7 @@ Los apuntes y el código de la solución están escritos y revisados manualmente
 
 ## Créditos
 
-La solución original es de [Aryalexa](https://github.com/Aryalexa), propietaria del repositorio original. Su código se conserva en la rama [`original_code`](https://github.com/telufulu/mini_serv/tree/original_code) de este repositorio, y `my_mini_serv.c` es mi estudio de esa solución.
+La solución original es de [Aryalexa](https://github.com/Aryalexa), propietaria del repositorio original. Su código se conserva en la rama [`original_code`](https://github.com/telufulu/mini_serv/tree/original_code) de este repositorio, y `mini_serv.c` es mi estudio de esa solución.
 
 - Redes de telufulu
   - [Perfil de 42](https://profile.intra.42.fr/users/telufulu)

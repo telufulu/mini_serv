@@ -28,7 +28,7 @@ _This project has been created as part of the 42 curriculum by [telufulu](https:
 
 The technical goal is to handle many clients at once from a single process, without threads and without ever blocking, by using `select`.
 
-This repository collects my notes on a possible solution. The solution is in [my_mini_serv.c](my_mini_serv.c), and each step commented in it is explained in [docs/step-by-step.en.md](docs/step-by-step.en.md). The full subject is in [docs/subject.en.txt](docs/subject.en.txt), with a Spanish translation in [docs/subject.es.txt](docs/subject.es.txt).
+This repository collects my notes on a possible solution. The solution is in [mini_serv.c](mini_serv.c). [mini_serv_commented.c](mini_serv_commented.c) is the same code with a numbered comment on each step, and [docs/step-by-step.en.md](docs/step-by-step.en.md) explains those steps. The full subject is in [docs/subject.en.txt](docs/subject.en.txt), with a Spanish translation in [docs/subject.es.txt](docs/subject.es.txt).
 
 ## Installation
 
@@ -41,9 +41,9 @@ This repository collects my notes on a possible solution. The solution is in [my
 
 ### Compilation
 
-The subject expects a single file with no Makefile. The solution is `my_mini_serv.c`, at the root:
+The subject expects a single file named `mini_serv.c`, with no Makefile:
 
-    cc -Wall -Wextra -Werror my_mini_serv.c -o mini_serv
+    cc -Wall -Wextra -Werror mini_serv.c -o mini_serv
 
 ## Usage
 
@@ -65,7 +65,7 @@ In other terminals, connect as many clients as you like and type messages:
 
 From the root directory:
 
-    python3 test/test_mini_serv.py                 # tests my_mini_serv.c
+    python3 test/test_mini_serv.py                 # tests mini_serv.c
     python3 test/test_mini_serv.py path/to/file.c  # tests another solution
 
 If the file does not compile, the script shows the compiler error and stops.
@@ -98,7 +98,8 @@ What it does not check:
     │   └── subject.es.txt       # Spanish translation
     ├── test/
     │   └── test_mini_serv.py    # integration tests (python3 test/test_mini_serv.py)
-    ├── my_mini_serv.c           # solution
+    ├── mini_serv.c              # solution
+    ├── mini_serv_commented.c    # same solution, commented step by step
     ├── README.md
     └── README.es.md
 
@@ -129,7 +130,7 @@ The notes and the solution code are written and reviewed manually.
 
 ## Credits
 
-The original solution is by [Aryalexa](https://github.com/Aryalexa), owner of the original repository. Her code is kept in the [`original_code`](https://github.com/telufulu/mini_serv/tree/original_code) branch of this repository, and `my_mini_serv.c` is my study of it.
+The original solution is by [Aryalexa](https://github.com/Aryalexa), owner of the original repository. Her code is kept in the [`original_code`](https://github.com/telufulu/mini_serv/tree/original_code) branch of this repository, and `mini_serv.c` is my study of it.
 
 - telufulu's socials
   - [42 profile](https://profile.intra.42.fr/users/telufulu)

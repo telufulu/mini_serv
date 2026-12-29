@@ -2,7 +2,7 @@
 
 # mini_serv paso a paso
 
-Esta guía explica [my_mini_serv.c](../my_mini_serv.c) siguiendo la numeración de sus comentarios. Usa `main()` como receta principal: cada vez que `main` llama a una función, la guía entra en ella y luego vuelve.
+Esta guía explica [mini_serv_commented.c](../mini_serv_commented.c) siguiendo la numeración de sus comentarios. Es el mismo código que [mini_serv.c](../mini_serv.c), con comentarios. Usa `main()` como receta principal: cada vez que `main` llama a una función, la guía entra en ella y luego vuelve.
 
 Además de explicar qué hace cada paso, recoge las dudas y los errores que aparecieron mientras aprendía la solución. Están marcados como **Duda** y **Error típico**.
 
@@ -334,7 +334,7 @@ Es como una caja de 1024 huecos: se le pide a `recv` que llene como mucho 1023, 
 
 **Error típico.** El `- 1` va en el buffer de **recepción**, no en el de envío. Y conviene no usar `g_buffer_send` para el `recv`: funciona, pero mezcla los dos usos y deja `g_buffer_read` sin usar, algo que `-Werror` convierte en un error.
 
-### 6.7 a 6.9 `send_client_message`
+### 6.4 a 6.6 `send_client_message`
 
 **Duda: si el mensaje ya está en el buffer, ¿por qué no se envía directamente?** Porque el subject pide `"client %d: "` delante de **cada línea**, y en el buffer puede haber varias líneas juntas y, además, un trozo sin terminar.
 
@@ -365,9 +365,9 @@ Por eso hay un bucle que va sacando líneas completas con `extract_message`:
 
 Hace falta un bucle porque no se sabe de antemano cuántas líneas completas hay: puede haber 0, 1 o 50.
 
-- **6.7** `extract_message` devuelve -1 si falla la memoria (`fatal_error`), 0 si no queda ninguna línea completa (`break`) y 1 si ha sacado una.
-- **6.8** `sprintf` escribe el prefijo `client %d: ` en `g_buffer_send`, y `broadcast` lo envía.
-- **6.9** `broadcast` envía la línea, y después se hace `free(message)`.
+- **6.4** `extract_message` devuelve -1 si falla la memoria (`fatal_error`), 0 si no queda ninguna línea completa (`break`) y 1 si ha sacado una.
+- **6.5** `sprintf` escribe el prefijo `client %d: ` en `g_buffer_send`, y `broadcast` lo envía.
+- **6.6** `broadcast` envía la línea, y después se hace `free(message)`.
 
 **Duda: ¿por qué dos `broadcast` y no uno?** Uno envía el prefijo y el otro la línea. Juntarlos obligaría a copiar los dos en un mismo buffer, y la línea puede medir cualquier cosa: un cliente puede mandar 5000 caracteres antes del `\n`. `sprintf(g_buffer_send, "client %d: %s", id, message)` en un buffer de 1024 se saldría del array.
 
@@ -396,7 +396,7 @@ Si quedaba un trozo sin `\n` en el buffer, se descarta sin enviarlo. El `main.c`
 
 ## Antes de entregar
 
-- **El nombre del archivo.** En el repositorio se llama `my_mini_serv.c`, pero el subject espera `mini_serv.c`.
+- **El nombre del archivo.** El subject espera `mini_serv.c`. En este repositorio esa es la versión limpia, y `mini_serv_commented.c` es la versión comentada para estudiar.
 - **Sin `#define`.** El subject lo prohíbe.
 - **Solo funciones permitidas.** `strlen` está permitida, así que no hace falta una función propia como `ft_strlen`.
 - **Las pruebas.** `python3 test/test_mini_serv.py` compila la solución con `-Wall -Wextra -Werror` y comprueba el comportamiento con clientes reales. Las fugas se comprueban aparte, con `valgrind` en Linux.

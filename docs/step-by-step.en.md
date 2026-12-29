@@ -2,7 +2,7 @@
 
 # mini_serv step by step
 
-This guide explains [my_mini_serv.c](../my_mini_serv.c) following the numbering of its comments. It uses `main()` as the main recipe: whenever `main` calls a function, the guide steps into it and then comes back.
+This guide explains [mini_serv_commented.c](../mini_serv_commented.c) following the numbering of its comments. It is the same code as [mini_serv.c](../mini_serv.c), with comments. It uses `main()` as the main recipe: whenever `main` calls a function, the guide steps into it and then comes back.
 
 Besides explaining what each step does, it collects the questions and mistakes that came up while I was learning the solution. They are marked as **Question** and **Common mistake**.
 
@@ -334,7 +334,7 @@ Think of a box with 1024 slots: you ask `recv` to fill at most 1023 and keep the
 
 **Common mistake.** The `- 1` goes on the **receive** buffer, not the send buffer. And it is better not to use `g_buffer_send` for `recv`: it works, but it mixes the two uses and leaves `g_buffer_read` unused, which `-Werror` turns into an error.
 
-### 6.7 to 6.9 `send_client_message`
+### 6.4 to 6.6 `send_client_message`
 
 **Question: if the message is already in the buffer, why not send it directly?** Because the subject asks for `"client %d: "` before **every line**, and the buffer can hold several lines and, on top of that, an unfinished piece.
 
@@ -365,9 +365,9 @@ That is why there is a loop that takes out full lines with `extract_message`:
 
 A loop is needed because you do not know in advance how many full lines there are: there could be 0, 1 or 50.
 
-- **6.7** `extract_message` returns -1 if allocation fails (`fatal_error`), 0 if no full line is left (`break`) and 1 if it took one out.
-- **6.8** `sprintf` writes the `client %d: ` prefix into `g_buffer_send`, and `broadcast` sends it.
-- **6.9** `broadcast` sends the line, then `free(message)`.
+- **6.4** `extract_message` returns -1 if allocation fails (`fatal_error`), 0 if no full line is left (`break`) and 1 if it took one out.
+- **6.5** `sprintf` writes the `client %d: ` prefix into `g_buffer_send`, and `broadcast` sends it.
+- **6.6** `broadcast` sends the line, then `free(message)`.
 
 **Question: why two `broadcast` calls instead of one?** One sends the prefix and the other the line. Joining them would mean copying both into one buffer, and the line can be any length: a client can send 5000 characters before the `\n`. `sprintf(g_buffer_send, "client %d: %s", id, message)` into a 1024 buffer would overflow the array.
 
@@ -396,7 +396,7 @@ If a piece without `\n` was left in the buffer, it is dropped without being sent
 
 ## Before handing it in
 
-- **The file name.** In this repository it is called `my_mini_serv.c`, but the subject expects `mini_serv.c`.
+- **The file name.** The subject expects `mini_serv.c`. In this repository that is the clean version, and `mini_serv_commented.c` is the commented one used to study.
 - **No `#define`.** The subject forbids it.
 - **Allowed functions only.** `strlen` is allowed, so there is no need for a custom `ft_strlen`.
 - **The tests.** `python3 test/test_mini_serv.py` compiles the solution with `-Wall -Wextra -Werror` and checks its behavior with real clients. Leaks are checked separately, with `valgrind` on Linux.

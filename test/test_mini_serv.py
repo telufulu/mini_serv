@@ -4,7 +4,7 @@ Compiles the solution with the exam flags, starts it on a free port and
 talks to it through real TCP clients, checking the behavior the subject asks for.
 
 Usage (from the repository root):
-    python3 test/test_mini_serv.py                 # tests my_mini_serv.c
+    python3 test/test_mini_serv.py                 # tests mini_serv.c
     python3 test/test_mini_serv.py path/to/file.c  # tests another solution
 """
 
@@ -17,7 +17,7 @@ import time
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = os.path.join(ROOT, "my_mini_serv.c")
+SOURCE = os.path.join(ROOT, "mini_serv.c")
 BINARY = None
 
 TIMEOUT = 0.3  # seconds to wait for data before deciding nothing else is coming

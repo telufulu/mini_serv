@@ -1,11 +1,11 @@
-#include <unistd.h>     // write, exit
-#include <sys/socket.h> //sockaddress_in
-#include <stdio.h>
-#include <stdlib.h>
+#include <unistd.h>     // write, close
+#include <sys/socket.h> // socket, bind, listen, accept, send, recv
+#include <stdio.h>      // sprintf
+#include <stdlib.h>     // exit, atoi, malloc, calloc, free
 #include <strings.h>    // bzero
 #include <netinet/in.h> // sockaddr_in
-#include <sys/select.h>
-#include <string.h>
+#include <sys/select.h> // select, fd_set
+#include <string.h>     // strlen, strcpy, strcat
 
 //step 2
 static int  g_server_fd;
@@ -13,9 +13,9 @@ static int  g_server_fd;
 static fd_set   g_active_set;
 static fd_set   g_read_set;
 static fd_set   g_write_set;
-// step 4
+// step 3
 static int      g_max_fd;
-// step 5       
+// step 5
 static int      g_next_id;
 typedef struct  s_clients
 {
@@ -79,34 +79,25 @@ void    fatal_error(void)
     exit(1);
 }
 
-size_t  ft_strlen(char *s)
-{
-    size_t  i = 0;
-
-    while (s && s[i])
-        ++i;
-    return (i);
-}
-
-// 2. Crear el socket del servidor. Necesita el puerto dado por el user
+// 2. Create the server socket. Needs the port given by the user
 static int  create_server_socket( int port )
 {
     int                 server_fd;
     struct sockaddr_in  address;
     
     // 2.1 socket
-    server_fd = socket(AF_INET, SOCK_STREAM, 0);    // dado en el original
+    server_fd = socket(AF_INET, SOCK_STREAM, 0);    // given in the original
     if (server_fd < 0)
-        fatal_error();  // 2.2 crear fatal error
-    // 2.3 usar el código original haciendo htons con port. Inicializar address antes.
+        fatal_error();  // 2.2 create fatal error
+    // 2.3 use the original code, doing htons with port. Initialize address first.
     bzero(&address, sizeof(address));
     address.sin_family = AF_INET;
 	address.sin_addr.s_addr = htonl(2130706433); // 127.0.0.1
 	address.sin_port = htons(port);
-    // 2.4 bind original. servaddrs es address. MENOR QUE 0 EN TODOS LOS IF
+    // 2.4 original bind. servaddr is address. LESS THAN 0 IN EVERY IF
     if ((bind(server_fd, (const struct sockaddr *)&address, sizeof(address))) < 0)
         fatal_error();
-    // 2.5 listen con SOMAXCONN < 0
+    // 2.5 listen with SOMAXCONN, and check < 0
     if (listen(server_fd, SOMAXCONN) < 0)
         fatal_error();
     return (server_fd);
@@ -114,14 +105,14 @@ static int  create_server_socket( int port )
 
 static void broadcast(int sender_fd, char *message)
 {
-    // 5.7 se iteran todos los fd y se manda el mensaje mientras no sea el sender
+    // 5.7 iterate over every fd and send the message as long as it is not the sender
     for(int fd = 0; fd <= g_max_fd; ++fd)
     {
-        // no se manda al servidor y hay que comprobar que está en los sets
+        // do not send to the server, and check that it is in the sets
         if (fd != sender_fd && fd != g_server_fd
             && FD_ISSET(fd, &g_active_set)
             && FD_ISSET(fd, &g_write_set))
-            send(fd, message, ft_strlen(message), MSG_NOSIGNAL);
+            send(fd, message, strlen(message), MSG_NOSIGNAL);
     }
 }
 
@@ -129,25 +120,25 @@ static void add_client(int server_fd)
 {
     int client_fd;
 
-    // 5.1 aceptar el cliente y obtener su fd
+    // 5.1 accept the client and get its fd
     client_fd = accept(server_fd, 0, 0);
     if (client_fd < 0)
         fatal_error();
-    // 5.2 añadir el cliente al set de fd monitorizados
+    // 5.2 add the client to the set of monitored fds
     FD_SET(client_fd, &g_active_set);
-    // 5.3 Hay que guardar el cliente con un id que no es lo mismo que el fd.
-    // También tiene que tener un espacio de buffer para su mensaje.
-    // Por esto, hace falta guardar los clientes en una estructura y llevar la cuenta
-    // de cual fue el último id asignado (g_next_id)
+    // 5.3 The client has to be stored with an id, which is not the same as the fd.
+    // It also needs a buffer to keep what it sends until a \n arrives.
+    // That is why clients are stored in a struct and we keep track
+    // of the id the next client will get (g_next_id). Ids are never reused
     g_clients[client_fd].id = g_next_id++;
     g_clients[client_fd].buffer = NULL;
-    // 5.4 si el fd del cliente es mayor que el número máximo de fd, hay que aumentar la global
+    // 5.4 if the client fd is greater than the max fd, the global has to be increased
     if (client_fd > g_max_fd)
         g_max_fd = client_fd;
-    // 5.5 se crea el mensaje de nuevo cliente con sprintf.
-    // sprintf necesita un buffer para escribir el mensaje
+    // 5.5 the new client message is built with sprintf.
+    // sprintf needs a buffer to write the message into
     sprintf(g_buffer_send, "server: client %d just arrived\n", g_clients[client_fd].id);
-    // 5.6 se avisa al resto de usuarios que ha entrado un cliente nuevo.
+    // 5.6 the other users are told that a new client has arrived.
     broadcast(client_fd, g_buffer_send);
 }
 
@@ -155,17 +146,18 @@ static int  receive_client_message(int client_fd)
 {
     int bytes_read;
 
-    // 6.1 recv lee el mensaje enviado y lo guarda en un buffer.
-    // Se reserva el caracter 1024 al restar 1 para asegurar que se puede
-    // poner el null final.
+    // 6.1 recv reads whatever has arrived (part of a message or several)
+    // and stores it in a buffer.
+    // The 1024th character is reserved by subtracting 1, to make sure
+    // the final null can be added.
     bytes_read = recv(client_fd, g_buffer_read, sizeof(g_buffer_read) - 1, 0);
-    // 6.2 si no se ha leído nada, es que se ha desconectado. Si hay algo, ponemos
-    // el null final.
+    // 6.2 0 means the client has disconnected, -1 an error: both are treated
+    // as a disconnection. If something was read, we add the final null.
     if (bytes_read <= 0)
         return (0);
     g_buffer_read[bytes_read] = '\0';
-    // 6.3 se añade el mensaje que se quiere enviar en el cliente al buffer existente
-    // str_join viene dado en el main base. si join falla, la cadena queda NULL.
+    // 6.3 what was received is appended to the client's existing buffer
+    // str_join is given in the base main. if join fails, the string is NULL.
     g_clients[client_fd].buffer = str_join(g_clients[client_fd].buffer, g_buffer_read);
     if (g_clients[client_fd].buffer == NULL)
         fatal_error();
@@ -177,24 +169,24 @@ static void send_client_message(int client_fd)
     int     ready;
     char    *message;
 
-    // 6.7 como el buffer puede tener saltos de línea o estar incompleto
-    // tenemos que usar el extract_message que nos manda las líneas ya troceadas
-    // como un get_next_line.
+    // 6.4 since the buffer may contain newlines or be incomplete
+    // we have to use extract_message, which gives us the lines already split
+    // like a get_next_line.
     while (1)
     {
-        // Ready nos da un número a modo de estado del mensaje.
+        // Ready gives us a number that works as the message status.
         ready = extract_message(&g_clients[client_fd].buffer, &message);
-        // Si es negativo, ha habido un fatal_error
+        // If it is negative, memory allocation failed, so we call fatal_error
         if (ready < 0)
             fatal_error();
-        // Si es 0 es que no queda nada por enviar
+        // If it is 0, there is no full line left (a piece without \n may remain)
         if (ready == 0)
             break ;
-        // 6.8 hay que mandar el mensaje prefijo de quien es el usuario que envia
-        // Se usa g_buffer_send como auxiliar para guardar el sprintf
+        // 6.5 send the prefix saying which user is sending
+        // g_buffer_send is used as a helper to hold the sprintf output
         sprintf(g_buffer_send, "client %d: ", g_clients[client_fd].id);
         broadcast(client_fd, g_buffer_send);
-        // 6.9 luego, se manda el mensaje como tal. Al acabar, liberamos message.
+        // 6.6 then the line itself is sent. When done, we free message.
         broadcast(client_fd, message);
         free(message);
     }
@@ -202,65 +194,66 @@ static void send_client_message(int client_fd)
 
 static void remove_client(int client_fd)
 {
-    // 7.1 se libera cualquier buffer pendiente
+    // 7.1 free any pending buffer
     free(g_clients[client_fd].buffer);
     g_clients[client_fd].buffer = NULL;
-    // 7.2 se elimina del set para dejar de monitorizarlo
+    // 7.2 remove it from the set to stop monitoring it
     FD_CLR(client_fd, &g_active_set);
-    // 7.3 se cierra el socket
+    // 7.3 close the socket
     close(client_fd);
-    // 7.4 se avisa a todos los usuarios de su salida
+    // 7.4 tell the other users that it has left
     sprintf(g_buffer_send, "server: client %d just left\n", g_clients[client_fd].id);
     broadcast(client_fd, g_buffer_send);
 }
 
 int main( int argc, char **argv )
 {
-    // 1. Si el número de argumentos no es correcto, devuelve 1 y escribe Wrong number of arguments
+    // 1. If the number of arguments is wrong, return 1 and write Wrong number of arguments
     if (argc != 2)
     {
         write(2, "Wrong number of arguments\n", 26);
         return (1);
     }
 
-    // 2. Crear el socket del servidor
+    // 2. Create the server socket
     g_server_fd = create_server_socket(atoi(argv[1]));
-    // 3. Loop principal
-    // 3.1 El número máximo de fd empieza con el fd del servidor
-    //      luego se actualiza según los fd de los clientes que van entrando
+    // 3. Prepare the sets and the main loop
+    // 3.1 The max fd starts as the server fd
+    //      then it is updated with the fds of the clients that join
     g_max_fd = g_server_fd;
-    // 3.2 Inicializar g_active_set con FD_ZERO y crear las globales de read y write
+    // 3.2 Empty g_active_set with FD_ZERO (the globals are already declared above)
     FD_ZERO(&g_active_set);
-    // 3.3 g_active_set debe añadir el socket del servidor
+    // 3.3 add the server socket to g_active_set, so select tells us when a client connects
     FD_SET(g_server_fd, &g_active_set);
-    // (para el step 5) Hay que inicializar la global que cuenta el último id de cliente
-    // y la lista de clientes
+    // (for step 5) Initialize the id the next client will get
+    // and the client list
     bzero(g_clients, sizeof(g_clients));
     g_next_id = 0;
 
     while (1)
     {
-        // 3.4 SELECT: g_active_set guarda los fd a vigilar pero select va a definir
-        // quienes son los de lectura y escritura
+        // 3.4 SELECT: g_active_set holds the fds to watch. It is copied whole into
+        // read_set and write_set, and select filters each copy: it leaves only
+        // the fds ready to read / ready to write in this round
         g_read_set = g_active_set;
         g_write_set = g_active_set;
         if (select(g_max_fd + 1, &g_read_set, &g_write_set, 0, 0) < 0)
             fatal_error();
-        // 4. Bucle para ejecutar según el cambio que ha habido
-        // 4.1 Iteramos hasta que se llega al máximo de fd en esta vuelta
+        // 4. Go through the ready fds
+        // 4.1 We iterate until we reach the max fd in this round
         for(int fd = 0; fd <= g_max_fd; ++fd)
         {
-            // 4.2 Si el fd tiene algún evento nuevo está en read, es decir,
-            // hay que leer algo de el
+            // 4.2 If the fd is in read_set, it is ready to read:
+            // accept or recv can be called on it without blocking
             if (FD_ISSET(fd, &g_read_set))
             {
-                // 5. si el fd que hacer trigger es el fd del servidor, hay un cliente nuevo
+                // 5. if the fd that triggered is the server fd, there is a new client
                 if (fd == g_server_fd)
                     add_client(g_server_fd);
-                // 6. si el cliente ha mandado un mensaje y se manda al resto de clientes.
+                // 6. if the client has sent data, its full lines are sent to the other clients.
                 else if (receive_client_message(fd))
                     send_client_message(fd);
-                // 7. Si no se ha recivido mensaje del cliente es que se ha desconectado
+                // 7. If recv returned 0 or less, the client has disconnected
                 else
                     remove_client(fd);
             }
