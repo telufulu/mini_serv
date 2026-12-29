@@ -1,0 +1,44 @@
+Nombre del ejercicio : mini_serv
+Archivos esperados   : mini_serv.c
+Funciones permitidas : write, close, select, socket, accept, listen, send, recv, bind,
+strstr, malloc, realloc, free, calloc, bzero, atoi, sprintf, strlen, exit, strcpy, strcat, memset
+--------------------------------------------------------------------------------
+
+Escribe un programa que escuche a la espera de que se conecten clientes en un determinado puerto de 127.0.0.1 y que permita a los clientes hablar entre ellos
+
+Este programa recibirá como primer argumento el puerto al que hacer bind
+Si no se da ningún argumento, debe escribir en stderr "Wrong number of arguments" seguido de un \n y salir con estado 1
+Si una llamada al sistema devuelve un error antes de que el programa empiece a aceptar conexiones, debe escribir en stderr "Fatal error" seguido de un \n y salir con estado 1
+Si no puedes reservar memoria, debe escribir en stderr "Fatal error" seguido de un \n y salir con estado 1
+
+Tu programa debe ser no bloqueante, pero los clientes pueden ser perezosos y, si no leen tu mensaje, NO debes desconectarlos...
+
+Tu programa no debe contener #define del preprocesador
+Tu programa solo debe escuchar en 127.0.0.1
+Los fd que recibirás ya estarán configurados para que 'recv' o 'send' se bloqueen si no se ha llamado a select antes de llamarlos, pero no se bloquearán en caso contrario.
+
+Cuando un cliente se conecta al servidor:
+- al cliente se le asignará un id. El primer cliente recibirá el id 0 y cada nuevo cliente recibirá el id del último cliente + 1
+- %d se sustituirá por este número
+- se envía un mensaje a todos los clientes que estaban conectados al servidor: "server: client %d just arrived\n"
+
+Los clientes deben poder enviar mensajes a tu programa.
+- los mensajes solo contendrán caracteres imprimibles, no hace falta comprobarlo
+- un único mensaje puede contener varios \n
+- cuando el servidor recibe un mensaje, debe reenviarlo a todos los demás clientes con "client %d: " delante de cada línea
+
+Cuando un cliente se desconecta del servidor:
+- se envía un mensaje a todos los clientes que estaban conectados al servidor: "server: client %d just left\n"
+
+Las fugas de memoria o de fd están prohibidas
+
+Para ayudarte, encontrarás el archivo main.c con el comienzo de un servidor y quizá algunas funciones útiles.
+(Cuidado: este archivo usa funciones prohibidas o escribe cosas que no deben estar en tu programa final)
+
+Aviso: nuestro tester espera que envíes los mensajes tan rápido como puedas. No uses buffers innecesarios.
+
+La evaluación puede tardar un poco más de lo habitual...
+
+Pista: puedes usar nc para probar tu programa
+Pista: deberías usar nc para probar tu programa
+Pista: para probar puedes usar fcntl(fd, F_SETFL, O_NONBLOCK), pero usa select y NUNCA compruebes EAGAIN (man 2 send)
